@@ -1,0 +1,25 @@
+<idea-plugin>
+    <id>io.github.shegare.reviewplus</id>
+    <name>Review Plus</name>
+    <vendor>shegare</vendor>
+    <version>0.1.0</version>
+    <idea-version since-build="263.8311" until-build="263.*"/>
+    <description>Add draft file comments and read file discussions directly in GitHub pull requests.</description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.platform.vcs</depends>
+    <depends>Git4Idea</depends>
+    <depends>org.jetbrains.plugins.github</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <diff.DiffExtension implementation="io.github.shegare.reviewplus.FileReviewDiffExtension" order="first"/>
+    </extensions>
+
+    <actions>
+        <action id="ReviewPlus.CommentOnFile" class="io.github.shegare.reviewplus.CommentOnFileAction"
+                text="Comment on File…" description="Add a draft review comment on the selected file"
+                icon="AllIcons.FileTypes.Any_type">
+            <add-to-group group-id="Github.PullRequest.Changes.Popup" anchor="after" relative-to-action="EditSource"/>
+        </action>
+    </actions>
+</idea-plugin>

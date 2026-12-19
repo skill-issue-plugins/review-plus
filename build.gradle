@@ -1,0 +1,44 @@
+plugins {
+    id 'java'
+}
+
+version = '0.1.0'
+
+def ideHomePath = providers.gradleProperty('ideHome')
+    .orElse(providers.environmentVariable('IDE_HOME'))
+    .orElse('/usr/share/idea')
+def ideHome = file(ideHomePath.get())
+def hasProductInfo = new File(ideHome, 'product-info.json').isFile() ||
+    new File(ideHome, 'Resources/product-info.json').isFile()
+if (!hasProductInfo) {
+    throw new GradleException("IntelliJ SDK not found at ${ideHome}. Set ideHome in Gradle or IDE_HOME to the IDE installation directory.")
+}
+if (!new File(ideHome, 'plugins/vcs-git/lib').isDirectory() ||
+    !new File(ideHome, 'plugins/vcs-github/lib').isDirectory() ||
+    !new File(ideHome, 'plugins/platform-vcs-plugin/lib').isDirectory()) {
+    throw new GradleException("The IntelliJ SDK at ${ideHome} must include the bundled Git, GitHub, and Version Control plugins.")
+}
+
+dependencies {
+    compileOnly(fileTree(ideHome) {
+        include 'lib/*.jar'
+        include 'plugins/platform-vcs-plugin/lib/**/*.jar'
+        include 'plugins/vcs-git/lib/**/*.jar'
+        include 'plugins/vcs-github/lib/**/*.jar'
+    })
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+}
+
+tasks.register('buildPlugin', Zip) {
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    into("${rootProject.name}/lib") {
+        from(tasks.jar)
+    }
+}
+
+tasks.named('assemble') {
+    dependsOn(tasks.named('buildPlugin'))
+}
