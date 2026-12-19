@@ -12,6 +12,10 @@ File discussions also appear above the pull request diff.
 
 ## Installation
 
+### JetBrains Marketplace
+
+Install [Review Plus](https://plugins.jetbrains.com/plugin/37522-review-plus) from JetBrains Marketplace or search for **Review Plus** under **Settings → Plugins → Marketplace** in your IDE.
+
 ### Build from source
 
 Use JDK 25 or later and run the Gradle wrapper from the repository root.
